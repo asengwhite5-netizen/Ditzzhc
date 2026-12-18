@@ -2,6 +2,9 @@ name: build
 on:
   push:
   workflow_dispatch:
+defaults:
+  run:
+    working-directory: DitzzHc
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,5 +22,5 @@ jobs:
         with:
           name: DitzzHc-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            DitzzHc/build/libs/*.jar
+            !DitzzHc/build/libs/*-sources.jar
