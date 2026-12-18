@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ekstrak zip
+        run: |
+          if [ -f DitzzHc-source.zip ]; then unzip -oq DitzzHc-source.zip; fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,7 +25,11 @@ jobs:
 
       - name: Cari folder proyek
         id: p
-        run: echo "dir=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")" >> "$GITHUB_OUTPUT"
+        run: |
+          for f in $(find . -name settings.gradle -not -path './.git/*'); do
+            d=$(dirname "$f")
+            if [ -d "$d/src" ]; then echo "dir=$d" >> "$GITHUB_OUTPUT"; break; fi
+          done
 
       - name: Build
         run: gradle build --no-daemon
@@ -30,6 +38,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DitzzHc-jar
-          path: |
-            ${{ steps.p.outputs.dir }}/build/libs/*.jar
-            !${{ steps.p.outputs.dir }}/build/libs/*-sources.jar
