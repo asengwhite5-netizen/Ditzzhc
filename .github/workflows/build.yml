@@ -2,14 +2,16 @@ name: build
 on:
   push:
   workflow_dispatch:
-defaults:
-  run:
-    working-directory: DitzzHc
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cari folder proyek
+        id: find
+        run: |
+          f=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,9 +20,10 @@ jobs:
         with:
           gradle-version: 8.14.3
       - run: gradle build --no-daemon
+        working-directory: ${{ steps.find.outputs.dir }}
       - uses: actions/upload-artifact@v4
         with:
           name: DitzzHc-jar
           path: |
-            DitzzHc/build/libs/*.jar
-            !DitzzHc/build/libs/*-sources.jar
+            ${{ steps.find.outputs.dir }}/build/libs/*.jar
+            !${{ steps.find.outputs.dir }}/build/libs/*-sources.jar
