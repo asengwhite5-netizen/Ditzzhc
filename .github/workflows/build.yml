@@ -19,12 +19,17 @@ jobs:
         with:
           gradle-version: 9.2.1
 
+      - name: Cari folder proyek
+        id: p
+        run: echo "dir=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")" >> "$GITHUB_OUTPUT"
+
       - name: Build
         run: gradle build --no-daemon
+        working-directory: ${{ steps.p.outputs.dir }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: DitzzHc-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            ${{ steps.p.outputs.dir }}/build/libs/*.jar
+            !${{ steps.p.outputs.dir }}/build/libs/*-sources.jar
